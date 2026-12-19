@@ -1,4 +1,5 @@
 ---
+import EventPhotos from './EventPhotos.astro';
 import FireTile from './FireTile.astro';
 type Material = { type?: string; label?: string; url: string };
 type Speaker = { name: string; url?: string };
@@ -174,6 +175,7 @@ const statusTone = status === 'next'
         </div>
       )}
 
+      <EventPhotos slug={event.slug} title={event.frontmatter.title} />
       {status === 'next' && <FireTile date={event.frontmatter.date} />}
     </div>
 
