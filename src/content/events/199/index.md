@@ -11,10 +11,6 @@ draft: false
 talks: []
 ---
 
-A special fireside edition: no traditional talks this time. Bring (y)our
-stories from the trenches: the 3am pages, the weekend and holiday
-firefights, the moments of madness. We'll share them around a (fake)
-fireplace. 🧑‍💻 → 🧑‍🚒
-
-Got a story? Send it through the [talk submission form](/submit-talk/) and
-pick the **Fireside 🔥** option in the length dropdown.
+We gathered around the (fake) fireplace at
+OK!Thess and traded stories about 3am pages, weekend incidents and holiday
+firefights. Thanks to everyone who shared a story or came along to listen! 🔥

@@ -61,6 +61,8 @@ talks:
 
 - Node.js 18+ (recommended: 20)
 - npm
+- [Git LFS](https://git-lfs.com/) for event photos. After installing it, run
+  `git lfs install` and `git lfs pull` in an existing checkout.
 
 ## Getting Started
 
@@ -150,6 +152,24 @@ Optional markdown body — recap, photos, attendee notes.
 ```
 
 Set `draft: true` to hide an event from the site.
+
+### Event photos
+
+Add a `photos/` folder beside the event's `index.md`, for example
+`src/content/events/199/photos/`. No frontmatter changes are needed.
+
+1. Choose JPEG, PNG, WebP or AVIF photos cleared for public use. This repository
+   is public, including LFS files. Check for private details in the frame.
+   A draft hides the card, but the build can still include its photos.
+2. Sort by capture time, then name the files `01.jpg`, `02.jpg`, etc. to preserve
+   that order. The gallery sorts by filename. Remove GPS and other sensitive
+   metadata from the copies you commit.
+3. Preview with `npm run dev`, check the files with `git lfs ls-files` after
+   staging, and run `npm run check` before opening a PR.
+
+Astro generates lazy-loaded WebP thumbnails and viewer images up to 1600 px
+wide. Click or tap a thumbnail to open the viewer. Use the arrow buttons or
+keys to browse and Close or Escape to exit.
 
 ### Content checks
 

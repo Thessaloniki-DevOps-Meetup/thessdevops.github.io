@@ -1,0 +1,88 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+interface Props {
+  slug: string;
+  title: string;
+}
+const { slug, title } = Astro.props;
+const images = import.meta.glob<ImageMetadata>(
+  '../content/events/*/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG,WEBP,AVIF}',
+  { eager: true, import: 'default' },
+);
+const photos = Object.keys(images)
+  .filter(path => path.startsWith(`../content/events/${slug}/photos/`))
+  .sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+---
+
+{photos.length > 0 && (
+  <div data-gallery class="mt-5">
+    <h3 class="flex items-center gap-3 mb-2 text-xs text-cream/70">
+      Photos from the event
+      <span class="flex-1 border-t border-cream/15"></span>
+    </h3>
+    <div class="flex gap-2 overflow-x-auto no-scrollbar p-0.5">
+      {photos.map(async (path, i) => {
+        // Only load the larger WebP when the photo is opened.
+        const { src, srcSet } = await getImage({
+          src: images[path], format: 'webp', quality: 80, width: 240, widths: [1600],
+        });
+        return (
+          <a href={srcSet.values[0].url} class="shrink-0 rounded-sm overflow-hidden hover:ring-2 ring-accent focus-visible:ring-2">
+            <img src={src} loading="lazy" alt={`${title}, photo ${i + 1}`} class="w-24 h-16 object-cover" />
+          </a>
+        );
+      })}
+    </div>
+
+    <dialog aria-label={`${title} photos`} class="m-auto bg-primary text-cream rounded-sm backdrop:bg-black/85">
+      <img alt="" class="w-[90vw] h-[75dvh] object-contain bg-black" />
+      <div class="flex items-center text-sm">
+        {photos.length > 1 && <button data-prev aria-label="Previous photo" class="w-12 h-12 text-xl hover:text-accent">←</button>}
+        <span aria-live="polite" class="px-3"></span>
+        {photos.length > 1 && <button data-next aria-label="Next photo" class="w-12 h-12 text-xl hover:text-accent">→</button>}
+        <form method="dialog" class="ml-auto"><button class="p-3 hover:text-accent">Close ×</button></form>
+      </div>
+    </dialog>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll('[data-gallery]').forEach(gallery => {
+    const links = gallery.querySelectorAll('a');
+    const dialog = gallery.querySelector('dialog')!;
+    const image = dialog.querySelector('img')!;
+    const count = dialog.querySelector('span')!;
+    let index = 0;
+
+    function show(i: number) {
+      index = (i + links.length) % links.length;
+      image.src = links[index].href;
+      image.alt = links[index].querySelector('img')!.alt;
+      count.textContent = `${index + 1} / ${links.length}`;
+    }
+
+    links.forEach((link, i) => link.addEventListener('click', e => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      show(i);
+      dialog.showModal();
+    }));
+
+    dialog.querySelector('[data-prev]')?.addEventListener('click', () => show(index - 1));
+    dialog.querySelector('[data-next]')?.addEventListener('click', () => show(index + 1));
+    dialog.addEventListener('keydown', e => {
+      e.stopPropagation(); // Keep PageUp/PageDown on the current event.
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+    });
+    dialog.addEventListener('click', e => {
+      if (e.target === dialog) dialog.close();
+    });
+  });
+</script>
+
+<style is:global>
+  html:has([data-gallery] dialog[open]) { overflow: hidden; }
+</style>
